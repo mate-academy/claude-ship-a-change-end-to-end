@@ -42,7 +42,8 @@ function isNonEmptyString(value) {
 // 404 if the user doesn't exist
 router.put("/:id", (req, res) => {
   const id = Number(req.params.id);
-  const { name, email } = req.body;
+  // req.body is undefined when no parser ran; treat that as missing fields.
+  const { name, email } = req.body || {};
 
   if (!isNonEmptyString(name) || !isNonEmptyString(email)) {
     return res.status(400).json({ error: "name and email are required" });
