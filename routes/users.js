@@ -31,5 +31,21 @@ router.post("/", (req, res) => {
   const user = store.createUser({ name, email });
   res.status(201).json(user);
 });
+// PUT /users/:id — update a user's name and email
+router.put("/:id", (req, res) => {
+  const { name, email } = req.body;
+
+  if (!name || !email) {
+    return res.status(400).json({ error: "name and email are required" });
+  }
+
+  const user = store.update_user(Number(req.params.id), { name, email });
+
+  if (!user) {
+    return res.status(404).json({ error: "User not found" });
+  }
+
+  res.json(user);
+});
 
 module.exports = router;
