@@ -54,11 +54,15 @@ router.get("/:id", (req, res) => {
   res.json(user);
 });
 
-// POST /users — create a user; name and email are required
+// POST /users — create a user; name and email are required, email is unique
 router.post("/", (req, res) => {
   const { error, value } = validateUser(req.body);
   if (error) {
     return res.status(400).json({ error });
+  }
+
+  if (store.findUserByEmail(value.email)) {
+    return res.status(409).json({ error: "email is already in use" });
   }
 
   const user = store.createUser(value);
@@ -77,11 +81,15 @@ router.put("/:id", (req, res) => {
     return res.status(400).json({ error });
   }
 
-  const user = store.updateUser(id, value);
-  if (!user) {
+  if (!store.getUserById(id)) {
     return res.status(404).json({ error: "User not found" });
   }
 
+  if (store.findUserByEmail(value.email, id)) {
+    return res.status(409).json({ error: "email is already in use" });
+  }
+
+  const user = store.updateUser(id, value);
   res.json(user);
 });
 

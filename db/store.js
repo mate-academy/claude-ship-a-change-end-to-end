@@ -19,6 +19,16 @@ function getUserById(id) {
   return user ? { ...user } : undefined;
 }
 
+// Finds a user by email, ignoring case. Pass exceptId to skip one user
+// (used when updating a user so they can keep their own email).
+function findUserByEmail(email, exceptId) {
+  const target = email.toLowerCase();
+  const user = users.find(
+    (u) => u.id !== exceptId && u.email.toLowerCase() === target,
+  );
+  return user ? { ...user } : undefined;
+}
+
 function createUser({ name, email }) {
   const user = { id: nextId, name, email };
   nextId += 1;
@@ -38,4 +48,10 @@ function updateUser(id, { name, email }) {
   return { ...user };
 }
 
-module.exports = { getAllUsers, getUserById, createUser, updateUser };
+module.exports = {
+  getAllUsers,
+  getUserById,
+  findUserByEmail,
+  createUser,
+  updateUser,
+};

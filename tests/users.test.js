@@ -86,3 +86,38 @@ test("unknown routes return a JSON 404", async () => {
   assert.strictEqual(res.status, 404);
   assert.strictEqual(res.body.error, "Not found");
 });
+
+test("POST /users rejects an email already in use, ignoring case", async () => {
+  const res = await request(app)
+    .post("/users")
+    .send({ name: "Dup", email: "ALAN@example.com" });
+  assert.strictEqual(res.status, 409);
+});
+
+test("PUT /users/:id rejects an email owned by another user", async () => {
+  const created = await request(app)
+    .post("/users")
+    .send({ name: "Owner", email: "owner-one@example.com" });
+  const res = await request(app)
+    .put(`/users/${created.body.id}`)
+    .send({ name: "Owner", email: "ada@example.com" });
+  assert.strictEqual(res.status, 409);
+});
+
+test("PUT /users/:id allows a user to keep their own email", async () => {
+  const created = await request(app)
+    .post("/users")
+    .send({ name: "Keeper", email: "keeper@example.com" });
+  const res = await request(app)
+    .put(`/users/${created.body.id}`)
+    .send({ name: "Keeper Renamed", email: "KEEPER@example.com" });
+  assert.strictEqual(res.status, 200);
+  assert.strictEqual(res.body.name, "Keeper Renamed");
+});
+
+test("PUT /users/:id for a missing user returns 404 even if the email is taken", async () => {
+  const res = await request(app)
+    .put("/users/9999")
+    .send({ name: "Ghost", email: "ada@example.com" });
+  assert.strictEqual(res.status, 404);
+});
