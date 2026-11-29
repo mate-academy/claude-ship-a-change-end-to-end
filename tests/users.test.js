@@ -121,3 +121,30 @@ test("PUT /users/:id for a missing user returns 404 even if the email is taken",
     .send({ name: "Ghost", email: "ada@example.com" });
   assert.strictEqual(res.status, 404);
 });
+
+test("POST /users rejects malformed emails", async () => {
+  const bad = [
+    "a@b..c",
+    "a@b.c",
+    "a..b@x.co",
+    ".a@x.co",
+    "a.@x.co",
+    "a@-x.co",
+    "a@x-.co",
+    "a b@x.co",
+  ];
+  for (const email of bad) {
+    const res = await request(app)
+      .post("/users")
+      .send({ name: "Bad", email });
+    assert.strictEqual(res.status, 400, `email ${email}`);
+  }
+});
+
+test("POST /users stores the email lowercased", async () => {
+  const res = await request(app)
+    .post("/users")
+    .send({ name: "Case", email: "  Mixed.Case@Example.COM " });
+  assert.strictEqual(res.status, 201);
+  assert.strictEqual(res.body.email, "mixed.case@example.com");
+});

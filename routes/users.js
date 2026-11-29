@@ -3,7 +3,10 @@ const store = require("../db/store");
 
 const router = express.Router();
 
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+// Local part: letters, digits and _%+- with single dots between groups.
+// Domain: dot-separated labels (no leading/trailing hyphen), TLD of 2+ letters.
+const EMAIL_PATTERN =
+  /^[a-z0-9_%+-]+(?:\.[a-z0-9_%+-]+)*@(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,}$/;
 
 // Parses a route id. Only positive integers are valid ("abc", "1.5", "0x1",
 // " 1" and "-1" all return null).
@@ -12,7 +15,8 @@ function parseId(raw) {
 }
 
 // Validates a request body for create/update. Returns { error } or
-// { value: { name, email } } with trimmed strings.
+// { value: { name, email } }. Strings are trimmed and the email is lowercased
+// so that the same address is always stored the same way.
 function validateUser(body) {
   const { name, email } = body ?? {};
 
@@ -21,16 +25,16 @@ function validateUser(body) {
   }
 
   const trimmedName = name.trim();
-  const trimmedEmail = email.trim();
+  const normalizedEmail = email.trim().toLowerCase();
 
-  if (!trimmedName || !trimmedEmail) {
+  if (!trimmedName || !normalizedEmail) {
     return { error: "name and email must not be empty" };
   }
-  if (!EMAIL_PATTERN.test(trimmedEmail)) {
+  if (!EMAIL_PATTERN.test(normalizedEmail)) {
     return { error: "email must be a valid email address" };
   }
 
-  return { value: { name: trimmedName, email: trimmedEmail } };
+  return { value: { name: trimmedName, email: normalizedEmail } };
 }
 
 // GET /users — list every user
