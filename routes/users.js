@@ -52,7 +52,11 @@ router.put("/:id", (req, res) => {
     return res.status(400).json({ error: "email must be a valid email address" });
   }
 
-  const user = store.updateUser(id, { name: name.trim(), email });
+  // Only plain digits identify a user; Number() alone would also accept
+  // forms like "0x1" or "1e0" and overwrite user 1.
+  const user = /^\d+$/.test(req.params.id)
+    ? store.updateUser(id, { name: name.trim(), email })
+    : undefined;
 
   if (!user) {
     return res.status(404).json({ error: "User not found" });
