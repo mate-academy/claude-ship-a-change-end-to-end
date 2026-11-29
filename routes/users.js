@@ -8,6 +8,9 @@ const router = express.Router();
 const EMAIL_PATTERN =
   /^[a-z0-9_%+-]+(?:\.[a-z0-9_%+-]+)*@(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,}$/;
 
+const NAME_MAX_LENGTH = 100;
+const EMAIL_MAX_LENGTH = 254; // RFC 5321 limit for an address
+
 // Parses a route id. Only positive integers are valid ("abc", "1.5", "0x1",
 // " 1" and "-1" all return null).
 function parseId(raw) {
@@ -29,6 +32,12 @@ function validateUser(body) {
 
   if (!trimmedName || !normalizedEmail) {
     return { error: "name and email must not be empty" };
+  }
+  if (trimmedName.length > NAME_MAX_LENGTH) {
+    return { error: `name must be at most ${NAME_MAX_LENGTH} characters` };
+  }
+  if (normalizedEmail.length > EMAIL_MAX_LENGTH) {
+    return { error: `email must be at most ${EMAIL_MAX_LENGTH} characters` };
   }
   if (!EMAIL_PATTERN.test(normalizedEmail)) {
     return { error: "email must be a valid email address" };

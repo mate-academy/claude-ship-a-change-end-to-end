@@ -148,3 +148,33 @@ test("POST /users stores the email lowercased", async () => {
   assert.strictEqual(res.status, 201);
   assert.strictEqual(res.body.email, "mixed.case@example.com");
 });
+
+test("POST /users accepts a name of exactly 100 characters", async () => {
+  const res = await request(app)
+    .post("/users")
+    .send({ name: "n".repeat(100), email: "long-name@example.com" });
+  assert.strictEqual(res.status, 201);
+});
+
+test("POST /users rejects a name over 100 characters", async () => {
+  const res = await request(app)
+    .post("/users")
+    .send({ name: "n".repeat(101), email: "too-long-name@example.com" });
+  assert.strictEqual(res.status, 400);
+});
+
+test("POST /users rejects an email over 254 characters", async () => {
+  const email = `${"a".repeat(250)}@b.co`; // 255 characters
+  const res = await request(app).post("/users").send({ name: "Long", email });
+  assert.strictEqual(res.status, 400);
+});
+
+test("PUT /users/:id rejects a name over 100 characters", async () => {
+  const created = await request(app)
+    .post("/users")
+    .send({ name: "Short", email: "short-put@example.com" });
+  const res = await request(app)
+    .put(`/users/${created.body.id}`)
+    .send({ name: "n".repeat(101), email: "short-put@example.com" });
+  assert.strictEqual(res.status, 400);
+});
