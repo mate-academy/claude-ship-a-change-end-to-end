@@ -26,3 +26,63 @@ test("POST /users with no body returns 400", async () => {
   const res = await request(app).post("/users").send({});
   assert.strictEqual(res.status, 400);
 });
+
+test("GET /users/:id with a non-numeric id returns 400", async () => {
+  for (const id of ["abc", "1.5", "0x1", "-1", "0"]) {
+    const res = await request(app).get(`/users/${id}`);
+    assert.strictEqual(res.status, 400, `id ${id}`);
+  }
+});
+
+test("POST /users rejects non-string name", async () => {
+  const res = await request(app)
+    .post("/users")
+    .send({ name: 123, email: "a@example.com" });
+  assert.strictEqual(res.status, 400);
+});
+
+test("POST /users rejects a whitespace-only name", async () => {
+  const res = await request(app)
+    .post("/users")
+    .send({ name: "   ", email: "a@example.com" });
+  assert.strictEqual(res.status, 400);
+});
+
+test("POST /users rejects an invalid email", async () => {
+  const res = await request(app)
+    .post("/users")
+    .send({ name: "Bad Email", email: "not-an-email" });
+  assert.strictEqual(res.status, 400);
+});
+
+test("POST /users with malformed JSON returns a JSON 400", async () => {
+  const res = await request(app)
+    .post("/users")
+    .set("Content-Type", "application/json")
+    .send("{ bad json");
+  assert.strictEqual(res.status, 400);
+  assert.strictEqual(res.body.error, "Invalid JSON body");
+});
+
+test("PUT /users/:id with a non-numeric id returns 400", async () => {
+  const res = await request(app)
+    .put("/users/abc")
+    .send({ name: "X", email: "x@example.com" });
+  assert.strictEqual(res.status, 400);
+});
+
+test("PUT /users/:id rejects an invalid email and leaves the user unchanged", async () => {
+  const before = await request(app).get("/users/2");
+  const res = await request(app)
+    .put("/users/2")
+    .send({ name: "Changed", email: "nope" });
+  assert.strictEqual(res.status, 400);
+  const after = await request(app).get("/users/2");
+  assert.deepStrictEqual(after.body, before.body);
+});
+
+test("unknown routes return a JSON 404", async () => {
+  const res = await request(app).get("/nope");
+  assert.strictEqual(res.status, 404);
+  assert.strictEqual(res.body.error, "Not found");
+});
