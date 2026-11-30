@@ -32,4 +32,31 @@ router.post("/", (req, res) => {
   res.status(201).json(user);
 });
 
+// PUT /users/:id — replace name and email of an existing user.
+// 400 if name or email is missing or invalid, 404 if the user doesn't exist.
+router.put("/:id", (req, res) => {
+  const { name, email } = req.body || {};
+
+  if (name === undefined || email === undefined || name === "" || email === "") {
+    return res.status(400).json({ error: "name and email are required" });
+  }
+
+  if (typeof name !== "string" || typeof email !== "string" || !name.trim() || !email.trim()) {
+    return res.status(400).json({ error: "name and email must be non-empty strings" });
+  }
+
+  if (!email.includes("@")) {
+    return res.status(400).json({ error: "email must be a valid email address" });
+  }
+
+  const id = Number(req.params.id);
+  const user = store.updateUser(id, { name, email });
+
+  if (!user) {
+    return res.status(404).json({ error: "User not found" });
+  }
+
+  res.json(user);
+});
+
 module.exports = router;
