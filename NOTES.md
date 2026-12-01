@@ -8,4 +8,6 @@
 
 **Review:** The first version validated the body before the lookup, so an unknown id with an empty body returned 400 instead of 404. Review caught this, and the order was changed so 404 wins, with the body checked only for existing users. A test (`tests/update-user-order.test.js`) covers that order and checks that a rejected update leaves the user unchanged.
 
-PR review then found that the truthy-only check let wrong types and whitespace-only strings through. Validation now requires both fields to be strings, rejects blank names, and checks that the email has a basic `local@domain.tld` shape. Valid values are stored trimmed. Tests are in `tests/update-user-validation.test.js`. POST still uses the old truthy check and is left for a follow-up.
+PR review then found that the truthy-only check let wrong types and whitespace-only strings through. Validation now requires both fields to be strings, rejects blank names, and checks that the email has a basic `local@domain.tld` shape. Valid values are stored trimmed. Tests are in `tests/update-user-validation.test.js`.
+
+A later review noted that destructuring `req.body` throws when no body is parsed. In this app `express.json()` always sets `req.body` to an object, so the crash cannot happen here. The handler now defaults to `{}` anyway, and a test mounts the router without the JSON parser to prove a missing body returns 400. POST still uses the old truthy check and is left for a follow-up.
