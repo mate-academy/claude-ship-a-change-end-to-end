@@ -4,6 +4,8 @@
 
 **Model:** Implemented with the Claude coding assistant in Claude Code. The model used in this session was Haiku 5.5. This language model was chosen for the task because the required change was quite simple. Using a more capable language model for this purpose would have been an unnecessary waste of resources/money.
 
-**Commit split:** One logical change per commit: the store helper, then the route, then these notes. Unrelated working-tree changes (package-lock.json) were left out.
+**Commit split:** One logical change per commit: the store helper, the route, the notes, then the 404-first ordering fix, then the stricter validation and its notes. Unrelated working-tree changes (package-lock.json) were left out.
 
-**Review:** The first version validated the body before the lookup, so an unknown id with an empty body returned 400 instead of 404. Review caught this, and the order was changed so 404 wins, with the body checked only for existing users. A test (`tests/update-user-order.test.js`) covers that order and checks that a rejected update leaves the user unchanged. Left out extra type and email-format checks to stay consistent with the existing code.
+**Review:** The first version validated the body before the lookup, so an unknown id with an empty body returned 400 instead of 404. Review caught this, and the order was changed so 404 wins, with the body checked only for existing users. A test (`tests/update-user-order.test.js`) covers that order and checks that a rejected update leaves the user unchanged.
+
+PR review then found that the truthy-only check let wrong types and whitespace-only strings through. Validation now requires both fields to be strings, rejects blank names, and checks that the email has a basic `local@domain.tld` shape. Valid values are stored trimmed. Tests are in `tests/update-user-validation.test.js`. POST still uses the old truthy check and is left for a follow-up.
