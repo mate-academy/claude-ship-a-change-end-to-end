@@ -23,4 +23,4 @@ Each commit is one logical step, so each can be read and, if needed, reverted on
 
 Checked by hand with requests beyond the provided tests: a non-numeric id (`/users/abc`) returns 404 instead of crashing; a number or a blank string for `name` returns 400; an email without `@` returns 400; a non-JSON body returns 400; surrounding spaces are trimmed. The review found one real problem: a wrongly typed `name` got the message "name and email are required", which is misleading, so the error now says both must be non-empty strings (commit 3). Things confirmed fine or left on purpose: validation runs before the existence check, so an unknown id with a bad body gets 400 (acceptable, since the request is invalid either way); no duplicate-email check, to stay consistent with `POST /users`; the store updates the user object in place, like the rest of the in-memory store.
 
-`npm test` (11/11) and `npm run lint` pass.
+`npm test` (9/9) and `npm run lint` pass.
