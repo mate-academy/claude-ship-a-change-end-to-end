@@ -4,9 +4,11 @@
 
 const test = require("node:test");
 const assert = require("node:assert");
+const express = require("express");
 const request = require("supertest");
 
 const app = require("../server");
+const usersRoutes = require("../routes/users");
 
 const validEmail = "valid@example.com";
 
@@ -84,4 +86,16 @@ test("PUT /users/:id leaves the user unchanged after a rejected update", async (
 
   const after = await request(app).get("/users/1");
   assert.deepStrictEqual(after.body, before.body);
+});
+
+test("PUT /users/:id returns 400 when the router gets no parsed body", async () => {
+  // Mount the router without express.json() so req.body is never set
+  const bare = express();
+  bare.use("/users", usersRoutes);
+
+  const withBody = await request(bare).put("/users/1").send({ name: "A" });
+  assert.strictEqual(withBody.status, 400);
+
+  const noBody = await request(bare).put("/users/1");
+  assert.strictEqual(noBody.status, 400);
 });

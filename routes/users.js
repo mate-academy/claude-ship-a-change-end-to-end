@@ -59,7 +59,8 @@ router.put("/:id", (req, res) => {
     return res.status(404).json({ error: "User not found" });
   }
 
-  const { name, email } = req.body;
+  // Default to an empty object so a request with no parsed body gets a 400, not a crash
+  const { name, email } = req.body || {};
   const error = validateUserFields({ name, email });
 
   if (error) {
