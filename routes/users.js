@@ -3,6 +3,24 @@ const store = require("../db/store");
 
 const router = express.Router();
 
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+// Returns an error message for the first invalid field, or null if both are valid.
+function validateUserFields({ name, email }) {
+  const isMissing = (value) => value === undefined || value === null;
+
+  if (isMissing(name) || isMissing(email)) {
+    return "name and email are required";
+  }
+  if (typeof name !== "string" || name.trim() === "") {
+    return "name must be a non-empty string";
+  }
+  if (typeof email !== "string" || !EMAIL_PATTERN.test(email.trim())) {
+    return "email must be a valid email address";
+  }
+  return null;
+}
+
 // GET /users — list every user
 router.get("/", (req, res) => {
   res.json(store.getAllUsers());
@@ -42,12 +60,13 @@ router.put("/:id", (req, res) => {
   }
 
   const { name, email } = req.body;
+  const error = validateUserFields({ name, email });
 
-  if (!name || !email) {
-    return res.status(400).json({ error: "name and email are required" });
+  if (error) {
+    return res.status(400).json({ error });
   }
 
-  const user = store.updateUser(id, { name, email });
+  const user = store.updateUser(id, { name: name.trim(), email: email.trim() });
   res.json(user);
 });
 
