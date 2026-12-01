@@ -1,6 +1,6 @@
 # Notes: update-user feature
 
-**Plan:** Add `PUT /users/:id` that requires both `name` and `email`, returns 400 when either is missing, 404 when the id is unknown, and 200 with the updated user otherwise. The store gets an `updateUser` helper built on `getUserById`. The plan was followed as written, with no edits during implementation.
+**Plan:** Add `PUT /users/:id` that requires both `name` and `email`, returns 400 when either is missing, 404 when the id is unknown, and 200 with the updated user otherwise. The store gets an `updateUser` helper built on `getUserById`. The plan was followed as written, with no edits during implementation. I (as the human supervisor overseeing Claude’s work) did not make any corrections or additions of my own to the proposed plan.
 
 **Model:** Implemented with the Claude coding assistant in Claude Code. The model used in this session was Haiku 5.5. This language model was chosen for the task because the required change was quite simple. Using a more capable language model for this purpose would have been an unnecessary waste of resources/money.
 
