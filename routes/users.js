@@ -32,4 +32,50 @@ router.post("/", (req, res) => {
   res.status(201).json(user);
 });
 
+// Basic sanity check: one "@", no whitespace, and a dot in the domain part.
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+// Returns an error message for an invalid required string field, or null.
+function validateRequiredString(value, field) {
+  if (value === undefined || value === null) {
+    return `${field} is required`;
+  }
+  if (typeof value !== "string") {
+    return `${field} must be a string`;
+  }
+  if (value.trim() === "") {
+    return `${field} must not be empty`;
+  }
+  return null;
+}
+
+// PUT /users/:id — update name and email; 400 on bad input, 404 if unknown
+router.put("/:id", (req, res) => {
+  const id = Number(req.params.id);
+  const body = req.body && typeof req.body === "object" ? req.body : {};
+  const { name, email } = body;
+
+  const error =
+    validateRequiredString(name, "name") ||
+    validateRequiredString(email, "email") ||
+    (EMAIL_PATTERN.test(email.trim())
+      ? null
+      : "email must be a valid email address");
+
+  if (error) {
+    return res.status(400).json({ error });
+  }
+
+  const user = store.updateUser(id, {
+    name: name.trim(),
+    email: email.trim(),
+  });
+
+  if (!user) {
+    return res.status(404).json({ error: "User not found" });
+  }
+
+  res.json(user);
+});
+
 module.exports = router;
