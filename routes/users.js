@@ -3,6 +3,11 @@ const store = require("../db/store");
 
 const router = express.Router();
 
+// One "@" with a non-empty local part, and a domain that has at least one
+// dot with text on both sides. No whitespace anywhere. Rejects values such as
+// "@", "person@", "@example.com" and "person@example".
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@.]+(\.[^\s@.]+)+$/;
+
 // GET /users — list every user
 router.get("/", (req, res) => {
   res.json(store.getAllUsers());
@@ -44,7 +49,7 @@ router.put("/:id", (req, res) => {
     return res.status(400).json({ error: "name and email are required" });
   }
 
-  if (!email.includes("@")) {
+  if (!EMAIL_PATTERN.test(email.trim())) {
     return res.status(400).json({ error: "email must be a valid email address" });
   }
 
