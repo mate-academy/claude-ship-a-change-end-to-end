@@ -32,4 +32,27 @@ router.post("/", (req, res) => {
   res.status(201).json(user);
 });
 
+// PUT /users/:id — update a user; name and email must be non-empty strings
+router.put("/:id", (req, res) => {
+  const id = Number(req.params.id);
+  const { name, email } = req.body;
+
+  const isNonEmptyString = (v) => typeof v === "string" && v.trim() !== "";
+  if (!isNonEmptyString(name) || !isNonEmptyString(email)) {
+    return res
+      .status(400)
+      .json({ error: "name and email must be non-empty strings" });
+  }
+
+  const user = store.updateUser(id, {
+    name: name.trim(),
+    email: email.trim(),
+  });
+  if (!user) {
+    return res.status(404).json({ error: "User not found" });
+  }
+
+  res.json(user);
+});
+
 module.exports = router;
