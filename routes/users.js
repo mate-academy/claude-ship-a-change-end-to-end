@@ -3,6 +3,21 @@ const store = require("../db/store");
 
 const router = express.Router();
 
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+// Returns a message describing what is wrong with the body, or null if it is valid.
+function findUpdateError({ name, email }) {
+  if (typeof name !== "string" || !name.trim()) {
+    return "name is required and must be a non-empty string";
+  }
+
+  if (typeof email !== "string" || !EMAIL_PATTERN.test(email.trim())) {
+    return "email is required and must be a valid email address";
+  }
+
+  return null;
+}
+
 // GET /users — list every user
 router.get("/", (req, res) => {
   res.json(store.getAllUsers());
@@ -30,6 +45,27 @@ router.post("/", (req, res) => {
 
   const user = store.createUser({ name, email });
   res.status(201).json(user);
+});
+
+// PUT /users/:id — replace a user's name and email; both are required
+router.put("/:id", (req, res) => {
+  const error = findUpdateError(req.body);
+
+  if (error) {
+    return res.status(400).json({ error });
+  }
+
+  const id = Number(req.params.id);
+  const user = store.updateUser(id, {
+    name: req.body.name.trim(),
+    email: req.body.email.trim(),
+  });
+
+  if (!user) {
+    return res.status(404).json({ error: "User not found" });
+  }
+
+  res.json(user);
 });
 
 module.exports = router;
