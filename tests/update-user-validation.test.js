@@ -3,9 +3,11 @@
 
 const test = require("node:test");
 const assert = require("node:assert");
+const express = require("express");
 const request = require("supertest");
 
 const app = require("../server");
+const usersRoutes = require("../routes/users");
 
 async function createUser() {
   const res = await request(app)
@@ -61,6 +63,18 @@ test("PUT /users/:id rejects invalid fields and leaves the user unchanged", asyn
 test("PUT /users/:id with no body at all returns 400", async () => {
   const res = await request(app).put("/users/1");
   assert.strictEqual(res.status, 400);
+});
+
+test("PUT /users/:id returns 400 when req.body is undefined", async () => {
+  // Express 4's JSON parser turns a missing body into {}, so mount the router
+  // without a parser to leave req.body undefined.
+  const bareApp = express();
+  bareApp.use("/users", usersRoutes);
+
+  const res = await request(bareApp).put("/users/1");
+
+  assert.strictEqual(res.status, 400);
+  assert.match(res.body.error, /^name/);
 });
 
 test("PUT /users/:id ignores an id in the body", async () => {

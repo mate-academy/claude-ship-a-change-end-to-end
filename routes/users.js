@@ -9,7 +9,10 @@ const MAX_EMAIL_LENGTH = 254;
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 // Returns a message describing what is wrong with the body, or null if it is valid.
-function findUpdateError({ name, email }) {
+function findUpdateError(body) {
+  // body is undefined if no body parser handled the request.
+  const { name, email } = body || {};
+
   if (typeof name !== "string" || !name.trim()) {
     return "name is required and must be a non-empty string";
   }

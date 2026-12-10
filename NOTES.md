@@ -23,10 +23,13 @@ One logical change per commit, so each can be understood or reverted on its own:
 3. Edge-case tests.
 4. The fix from the review, kept separate so the problem and its solution stay visible.
 5. These notes.
+6. The fix from the AI mentor's review, with its test.
 
 ## What the review caught
 
 **One real bug, fixed.** The regex that checks emails was very slow on crafted input. A 90 KB email blocked the whole server for over 13 seconds, even though every test was green. Emails over 254 characters are now rejected before the regex runs, and there is a test for it.
+
+**Fixed after the AI mentor's review:** the validation assumed `req.body` always exists. Express 4's JSON parser guarantees that today, but the route would crash without it, so it now treats a missing body as empty and returns 400.
 
 **Confirmed fine:** unknown and non-numeric ids return 404 rather than crashing, a rejected update leaves the user unchanged, and an `id` in the body is ignored.
 
