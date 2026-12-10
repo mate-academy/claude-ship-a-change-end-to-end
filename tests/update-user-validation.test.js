@@ -87,3 +87,13 @@ test("PUT /users/:id returns a JSON 404 for an unknown or non-numeric id", async
     assert.deepStrictEqual(res.body, { error: "User not found" });
   }
 });
+
+test("PUT /users/:id rejects an email that is too long", async () => {
+  // Well-formed apart from its length, so only the length check can reject it.
+  const email = `${"a".repeat(250)}@example.com`;
+
+  const res = await request(app).put("/users/1").send({ name: "Ada", email });
+
+  assert.strictEqual(res.status, 400);
+  assert.match(res.body.error, /^email/);
+});
