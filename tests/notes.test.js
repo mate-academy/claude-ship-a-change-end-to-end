@@ -19,7 +19,7 @@ test("NOTES.md exists at the project root", () => {
 test("NOTES.md has real content", () => {
   const text = fs.existsSync(NOTES) ? fs.readFileSync(NOTES, "utf8").trim() : "";
   assert.ok(
-    text.length >= 80,
+    text.length >= 90,
     "NOTES.md looks empty — write a few sentences on your plan, model, commits, and review.",
   );
 });
