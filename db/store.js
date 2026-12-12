@@ -24,4 +24,8 @@ function createUser({ name, email }) {
   return user;
 }
 
-module.exports = { getAllUsers, getUserById, createUser };
+function updateUser(user) {
+  return users.map((u) => user.id === u.id ? user : u);
+}
+
+module.exports = { getAllUsers, getUserById, createUser, updateUser };
