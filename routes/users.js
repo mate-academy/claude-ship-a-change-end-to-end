@@ -38,7 +38,7 @@ router.post("/", (req, res) => {
 
 // PUT /users/:id — replace a user's name and email; both are required
 router.put("/:id", (req, res) => {
-  const { name, email } = req.body;
+  const { name, email } = req.body || {};
 
   if (!isFilledString(name) || !isFilledString(email)) {
     return res.status(400).json({ error: "name and email are required" });
