@@ -32,4 +32,30 @@ router.post("/", (req, res) => {
   res.status(201).json(user);
 });
 
+// PUT /users/:id — replace a user's name and email; 400 on bad input, 404 if unknown
+router.put("/:id", (req, res) => {
+  const id = Number(req.params.id);
+  const { name, email } = req.body;
+
+  if (!name || !email) {
+    return res.status(400).json({ error: "name and email are required" });
+  }
+
+  const isNonBlankString = (value) =>
+    typeof value === "string" && value.trim() !== "";
+  if (!isNonBlankString(name) || !isNonBlankString(email)) {
+    return res
+      .status(400)
+      .json({ error: "name and email must be non-empty strings" });
+  }
+
+  const user = store.updateUser(id, { name, email });
+
+  if (!user) {
+    return res.status(404).json({ error: "User not found" });
+  }
+
+  res.json(user);
+});
+
 module.exports = router;
