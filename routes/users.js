@@ -3,6 +3,12 @@ const store = require("../db/store");
 
 const router = express.Router();
 
+// Deliberately loose: something@something.tld, with no spaces.
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+const isNonEmptyString = (value) =>
+  typeof value === "string" && value.trim() !== "";
+
 // GET /users — list every user
 router.get("/", (req, res) => {
   res.json(store.getAllUsers());
@@ -30,6 +36,34 @@ router.post("/", (req, res) => {
 
   const user = store.createUser({ name, email });
   res.status(201).json(user);
+});
+
+// PUT /users/:id — replace a user's name and email, or 404 if it doesn't exist
+router.put("/:id", (req, res) => {
+  const id = Number(req.params.id);
+  // req.body is undefined when the request isn't sent as JSON
+  const body = req.body || {};
+
+  if (!isNonEmptyString(body.name) || !isNonEmptyString(body.email)) {
+    return res.status(400).json({ error: "name and email are required" });
+  }
+
+  const name = body.name.trim();
+  const email = body.email.trim();
+
+  if (!EMAIL_PATTERN.test(email)) {
+    return res
+      .status(400)
+      .json({ error: "email must be a valid email address" });
+  }
+
+  const user = store.updateUser(id, { name, email });
+
+  if (!user) {
+    return res.status(404).json({ error: "User not found" });
+  }
+
+  res.json(user);
 });
 
 module.exports = router;
