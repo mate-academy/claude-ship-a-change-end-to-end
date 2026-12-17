@@ -17,6 +17,12 @@ function getUserById(id) {
   return users.find((user) => user.id === id);
 }
 
+// Case-insensitive lookup, so Ada@Example.com and ada@example.com collide.
+function getUserByEmail(email) {
+  const normalizedEmail = email.trim().toLowerCase();
+  return users.find((user) => user.email.toLowerCase() === normalizedEmail);
+}
+
 function createUser({ name, email }) {
   const user = { id: nextId, name, email };
   nextId += 1;
@@ -24,4 +30,24 @@ function createUser({ name, email }) {
   return user;
 }
 
-module.exports = { getAllUsers, getUserById, createUser };
+// Updates name and email of an existing user. Returns the updated user,
+// or undefined if no user has that id.
+function updateUser(id, { name, email }) {
+  const user = getUserById(id);
+
+  if (!user) {
+    return undefined;
+  }
+
+  user.name = name;
+  user.email = email;
+  return user;
+}
+
+module.exports = {
+  getAllUsers,
+  getUserById,
+  getUserByEmail,
+  createUser,
+  updateUser,
+};
