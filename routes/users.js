@@ -32,4 +32,47 @@ router.post("/", (req, res) => {
   res.status(201).json(user);
 });
 
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+$/;
+
+function isNonEmptyString(value) {
+  return typeof value === "string" && value.trim() !== "";
+}
+
+// Returns an error message for invalid user input, or null if it is valid.
+function validateUserInput({ name, email }) {
+  if (name === undefined || email === undefined) {
+    return "name and email are required";
+  }
+  if (!isNonEmptyString(name)) {
+    return "name must be a non-empty string";
+  }
+  if (!isNonEmptyString(email) || !EMAIL_PATTERN.test(email.trim())) {
+    return "email must be a valid email address";
+  }
+  return null;
+}
+
+// PUT /users/:id — replace a user's name and email; 400 on invalid input,
+// 404 if the user doesn't exist
+router.put("/:id", (req, res) => {
+  const id = Number(req.params.id);
+  const body = req.body ?? {};
+
+  const error = validateUserInput(body);
+  if (error) {
+    return res.status(400).json({ error });
+  }
+
+  const user = store.updateUser(id, {
+    name: body.name.trim(),
+    email: body.email.trim(),
+  });
+
+  if (!user) {
+    return res.status(404).json({ error: "User not found" });
+  }
+
+  res.json(user);
+});
+
 module.exports = router;
