@@ -59,5 +59,5 @@ Weak spots, none of which break the tests
 
 I asked Claude to fix points 1 and 2.
 
-The PR contains one commit with changes to the store.js and users.js files. The next two commits contain NOTES.md addition and amendments. Then we have a change to users.js to ensure positive integer values for the Id, along with updates to NOTES.md.
+The PR contains one commit with the initial changes to the store.js and users.js files. The next two commits contain NOTES.md addition and amendments. Remaining commits cover changes to users.js to ensure positive integer values for the Id, along with updates to NOTES.md.
 
