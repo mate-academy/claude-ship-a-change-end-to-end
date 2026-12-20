@@ -36,6 +36,11 @@ const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 // PUT /users/:id — replace a user's name and email; 400 on bad input, 404 if unknown
 router.put("/:id", (req, res) => {
+  // Only plain digits count as an id; Number() alone would accept "0x1", "1e0", "+1".
+  if (!/^\d+$/.test(req.params.id)) {
+    return res.status(404).json({ error: "User not found" });
+  }
+
   const id = Number(req.params.id);
   const { name, email } = req.body || {};
 
