@@ -34,11 +34,12 @@ router.post("/", (req, res) => {
 
 // PUT /users/:id — replace a user's name and email; both are required
 router.put("/:id", (req, res) => {
-  // Digits only, so "0x1", "1e0", " " and "-1" are rejected rather than coerced
-  if (!/^\d+$/.test(req.params.id)) {
+  // Digits only, so "0x1", "1e0", " " and "-1" are rejected rather than coerced,
+  // and the value must be at least 1, so "0" and "00" never reach the store
+  const id = Number(req.params.id);
+  if (!/^\d+$/.test(req.params.id) || id < 1) {
     return res.status(400).json({ error: "id must be a positive integer" });
   }
-  const id = Number(req.params.id);
 
   const { name, email } = req.body || {};
   const isValid = (value) => typeof value === "string" && value.trim() !== "";
