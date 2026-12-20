@@ -32,4 +32,30 @@ router.post("/", (req, res) => {
   res.status(201).json(user);
 });
 
+// PUT /users/:id — replace a user's name and email; both are required
+router.put("/:id", (req, res) => {
+  // Digits only, so "0x1", "1e0", " " and "-1" are rejected rather than coerced
+  if (!/^\d+$/.test(req.params.id)) {
+    return res.status(400).json({ error: "id must be a positive integer" });
+  }
+  const id = Number(req.params.id);
+
+  const { name, email } = req.body || {};
+  const isValid = (value) => typeof value === "string" && value.trim() !== "";
+
+  if (!isValid(name) || !isValid(email)) {
+    return res
+      .status(400)
+      .json({ error: "name and email are required and must be non-empty strings" });
+  }
+
+  const user = store.updateUser(id, { name: name.trim(), email: email.trim() });
+
+  if (!user) {
+    return res.status(404).json({ error: "User not found" });
+  }
+
+  res.json(user);
+});
+
 module.exports = router;
