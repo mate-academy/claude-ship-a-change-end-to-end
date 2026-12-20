@@ -46,6 +46,18 @@ I decided to use the Sonnet model for creating the plan, as this seemed to be a 
 - Open a PR once the tests are green. CI is in `ci.yml`.
 
 
-The plan created looks ideal, so I decided to let Claude implement it. Once completed, I ran npm test.
+The plan created looks ideal, so I decided to let Claude implement it. Once completed, I ran npm test and this came back all passing as expected.
 
+Reviewing the changes revealed some weak spots:
+
+Weak spots, none of which break the tests
+1. Odd id formats are accepted. Number() treats 0x1 and 1e0 as 1, so PUT /users/0x1 updates user 1. GET has the same behaviour, so it's consistent. A strict /^\d+$/ check would fix it.
+2. Values aren't trimmed. "  Bob  " is stored with its spaces. The emptiness check trims, but the stored value doesn't.
+3. There's no email format check. "not-an-email" is accepted. I left this out on purpose, because create doesn't check either.
+4. Malformed JSON gets an HTML error. The 400 comes from Express's default handler, with a stack trace printed to the console and no JSON error body. This predates my change and affects POST too, so I'd leave it.
+5. There's no test for my extra validation. The provided tests cover only the three basic cases. Non-string values, a bad id and the 404 with an invalid body have no automated coverage. I can't edit tests/update-user.test.js, but I could add a separate test file.
+
+I asked Claude to fix points 1 and 2.
+
+As I asked Claude to create all the changes at the same time, the commit contains all updated files and the added NOTES.md file.
 
