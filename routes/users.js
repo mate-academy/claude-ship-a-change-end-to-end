@@ -45,7 +45,7 @@ router.put("/:id", (req, res) => {
   if (typeof name !== "string" || !name.trim()) {
     return res.status(400).json({ error: "name must be a non-empty string" });
   }
-  if (typeof email !== "string" || !/^[^\s@]+@[^\s@]+$/.test(email.trim())) {
+  if (typeof email !== "string" || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
     return res.status(400).json({ error: "email must be a valid email address" });
   }
 
