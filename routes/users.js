@@ -1,4 +1,4 @@
-const express = require("express");
+﻿const express = require("express");
 const store = require("../db/store");
 
 const router = express.Router();
@@ -30,6 +30,24 @@ router.post("/", (req, res) => {
 
   const user = store.createUser({ name, email });
   res.status(201).json(user);
+});
+
+// PUT /users/:id — update an existing user; 400 on missing fields, 404 if not found
+router.put("/:id", (req, res) => {
+  const { name, email } = req.body;
+
+  if (!name || !email) {
+    return res.status(400).json({ error: "name and email are required" });
+  }
+
+  const id = Number(req.params.id);
+  const updatedUser = store.updateUser(id, { name, email });
+
+  if (!updatedUser) {
+    return res.status(404).json({ error: "User not found" });
+  }
+
+  return res.status(200).json(updatedUser);
 });
 
 module.exports = router;

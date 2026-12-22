@@ -1,20 +1,12 @@
-// A tiny in-memory data store. It stands in for a real database so the
-// project stays easy to run. Data is not persisted — it resets every time
-// the server restarts.
-
-let users = [
-  { id: 1, name: "Ada Lovelace", email: "ada@example.com" },
-  { id: 2, name: "Alan Turing", email: "alan@example.com" },
-];
-
-let nextId = 3;
+﻿let nextId = 2;
+const users = [{ id: 1, name: "Ada Lovelace", email: "ada@example.com" }];
 
 function getAllUsers() {
   return users;
 }
 
 function getUserById(id) {
-  return users.find((user) => user.id === id);
+  return users.find((u) => u.id === id);
 }
 
 function createUser({ name, email }) {
@@ -24,4 +16,15 @@ function createUser({ name, email }) {
   return user;
 }
 
-module.exports = { getAllUsers, getUserById, createUser };
+function updateUser(id, { name, email }) {
+  const user = users.find((u) => u.id === id);
+  if (!user) {
+    return null;
+  }
+
+  user.name = name;
+  user.email = email;
+  return user;
+}
+
+module.exports = { getAllUsers, getUserById, createUser, updateUser };
