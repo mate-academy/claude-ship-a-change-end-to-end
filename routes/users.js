@@ -32,6 +32,10 @@ router.post("/", (req, res) => {
   res.status(201).json(user);
 });
 
+// Requires local@domain.tld: no spaces, a single "@", and a dot in the domain
+// with text on both sides of it (rejects "user@", "@example.com", "a@b").
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@.]+(\.[^\s@.]+)+$/;
+
 // PUT /users/:id — replace a user's name and email; 400 on bad input, 404 if missing
 router.put("/:id", (req, res) => {
   const id = Number(req.params.id);
@@ -46,7 +50,7 @@ router.put("/:id", (req, res) => {
       .json({ error: "name and email are required and must be non-empty strings" });
   }
 
-  if (!email.includes("@")) {
+  if (!EMAIL_PATTERN.test(email.trim())) {
     return res.status(400).json({ error: "email must be a valid email address" });
   }
 
