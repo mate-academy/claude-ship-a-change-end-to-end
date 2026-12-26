@@ -44,7 +44,7 @@ router.put("/:id", (req, res) => {
     return res.status(404).json({ error: "User not found" });
   }
 
-  const { name, email } = req.body;
+  const { name, email } = req.body ?? {};
 
   if (!isNonEmptyString(name) || !isNonEmptyString(email)) {
     return res

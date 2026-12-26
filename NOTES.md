@@ -28,6 +28,8 @@ Claude reviewed the branch by reading it, and I checked its findings by calling 
 
 **Already fine:** an unknown or non-numeric id returns 404. A missing body, a missing field, a blank string, a number, or an array returns 400. An `id` sent in the body is ignored.
 
+**Fixed after the pull request review:** the route read `req.body` without checking that it exists. In this app a request with no body already returned 400, because the Express 4 JSON parser sets an empty body. Without that parser the route returned 500. It now treats an absent body as missing fields.
+
 **Real, but left as is.** `POST` has the same gaps, so fixing only `PUT` would make the two disagree:
 
 - An email without `@` is accepted, and so is an email that another user already has.
