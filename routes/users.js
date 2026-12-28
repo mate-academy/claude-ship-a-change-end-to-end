@@ -39,7 +39,7 @@ router.post("/", (req, res) => {
 // PUT /users/:id — replace a user's name and email; both are required
 router.put("/:id", (req, res) => {
   const id = Number(req.params.id);
-  const { name, email } = req.body;
+  const { name, email } = req.body ?? {};
 
   if (!isNonBlankString(name) || !isNonBlankString(email)) {
     return res
