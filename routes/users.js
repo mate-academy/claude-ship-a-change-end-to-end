@@ -3,6 +3,9 @@ const store = require("../db/store");
 
 const router = express.Router();
 
+// Deliberately loose: something@something.something, not full RFC checking.
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
 // GET /users — list every user
 router.get("/", (req, res) => {
   res.json(store.getAllUsers());
@@ -30,6 +33,33 @@ router.post("/", (req, res) => {
 
   const user = store.createUser({ name, email });
   res.status(201).json(user);
+});
+
+// PUT /users/:id — replace a user's name and email, or 404 if it doesn't exist
+router.put("/:id", (req, res) => {
+  const id = Number(req.params.id);
+
+  if (!store.getUserById(id)) {
+    return res.status(404).json({ error: "User not found" });
+  }
+
+  const { name, email } = req.body;
+
+  if (typeof name !== "string" || typeof email !== "string") {
+    return res.status(400).json({ error: "name and email are required strings" });
+  }
+
+  const changes = { name: name.trim(), email: email.trim() };
+
+  if (!changes.name) {
+    return res.status(400).json({ error: "name must not be blank" });
+  }
+
+  if (!EMAIL_PATTERN.test(changes.email)) {
+    return res.status(400).json({ error: "email must be a valid address" });
+  }
+
+  res.json(store.updateUser(id, changes));
 });
 
 module.exports = router;
