@@ -4,6 +4,8 @@ const store = require("../db/store");
 const router = express.Router();
 
 // Basic shape check (something@domain.tld), not full RFC validation.
+// The length cap runs first: the pattern is slow on very long malformed input.
+const EMAIL_MAX_LENGTH = 254;
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 // Returns the trimmed value, or "" for anything that isn't a string.
@@ -55,7 +57,7 @@ router.put("/:id", (req, res) => {
     return res.status(400).json({ error: "name and email are required" });
   }
 
-  if (!EMAIL_PATTERN.test(email)) {
+  if (email.length > EMAIL_MAX_LENGTH || !EMAIL_PATTERN.test(email)) {
     return res.status(400).json({ error: "email is not a valid address" });
   }
 
