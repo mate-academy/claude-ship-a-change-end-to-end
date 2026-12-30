@@ -54,7 +54,7 @@ router.put("/:id", (req, res) => {
   const email = trimString(req.body.email);
 
   if (!name || !email) {
-    return res.status(400).json({ error: "name and email are required" });
+    return res.status(400).json({ error: "name and email must be non-empty strings" });
   }
 
   if (email.length > EMAIL_MAX_LENGTH || !EMAIL_PATTERN.test(email)) {
