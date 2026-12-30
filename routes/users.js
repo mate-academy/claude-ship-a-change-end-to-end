@@ -3,6 +3,14 @@ const store = require("../db/store");
 
 const router = express.Router();
 
+// Basic shape check (something@domain.tld), not full RFC validation.
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+// Returns the trimmed value, or "" for anything that isn't a string.
+function trimString(value) {
+  return typeof value === "string" ? value.trim() : "";
+}
+
 // GET /users — list every user
 router.get("/", (req, res) => {
   res.json(store.getAllUsers());
@@ -30,6 +38,28 @@ router.post("/", (req, res) => {
 
   const user = store.createUser({ name, email });
   res.status(201).json(user);
+});
+
+// PUT /users/:id — replace a user's name and email; both are required
+router.put("/:id", (req, res) => {
+  const id = Number(req.params.id);
+
+  if (!store.getUserById(id)) {
+    return res.status(404).json({ error: "User not found" });
+  }
+
+  const name = trimString(req.body.name);
+  const email = trimString(req.body.email);
+
+  if (!name || !email) {
+    return res.status(400).json({ error: "name and email are required" });
+  }
+
+  if (!EMAIL_PATTERN.test(email)) {
+    return res.status(400).json({ error: "email is not a valid address" });
+  }
+
+  res.json(store.updateUser(id, { name, email }));
 });
 
 module.exports = router;
