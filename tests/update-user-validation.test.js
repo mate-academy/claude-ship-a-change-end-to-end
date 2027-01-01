@@ -49,3 +49,15 @@ test("PUT /users/:id rejects a hostile email quickly", async () => {
   assert.strictEqual(res.status, 400);
   assert.ok(Date.now() - started < 2000, "email check took too long");
 });
+
+test("PUT /users/:id with no body returns 400 and changes nothing", async () => {
+  const before = await request(app).get("/users/1");
+  const snapshot = { ...before.body };
+
+  const res = await request(app).put("/users/1");
+  const after = await request(app).get("/users/1");
+
+  assert.strictEqual(res.status, 400);
+  assert.strictEqual(res.body.error, "name and email are required");
+  assert.deepStrictEqual(after.body, snapshot);
+});
