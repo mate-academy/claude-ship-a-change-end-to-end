@@ -10,6 +10,7 @@ const invalidBodies = [
   ["a blank name", { ...valid, name: "   " }],
   ["a non-string name", { ...valid, name: 42 }],
   ["a badly formed email", { ...valid, email: "not-an-email" }],
+  ["an email with an empty domain label", { ...valid, email: "a@b..co" }],
   ["an array instead of an object", []],
 ];
 
@@ -37,4 +38,14 @@ test("PUT /users/:id trims values and ignores an id in the body", async () => {
   assert.strictEqual(res.status, 200);
   assert.deepStrictEqual(res.body, expected);
   assert.deepStrictEqual(stored.body, expected);
+});
+
+test("PUT /users/:id rejects a hostile email quickly", async () => {
+  const email = "a@" + ".".repeat(90000) + "@";
+  const started = Date.now();
+
+  const res = await request(app).put("/users/1").send({ ...valid, email });
+
+  assert.strictEqual(res.status, 400);
+  assert.ok(Date.now() - started < 2000, "email check took too long");
 });

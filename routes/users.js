@@ -3,8 +3,9 @@ const store = require("../db/store");
 
 const router = express.Router();
 
-// Deliberately loose: something@domain.tld with no spaces.
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+// Deliberately loose: something@domain.tld with no spaces. Domain labels
+// exclude dots so that a long hostile input cannot cause heavy backtracking.
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@.]+(\.[^\s@.]+)+$/;
 
 function isNonBlankString(value) {
   return typeof value === "string" && value.trim() !== "";
