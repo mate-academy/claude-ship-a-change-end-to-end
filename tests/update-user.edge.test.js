@@ -9,7 +9,19 @@ const valid = { name: "Valid Name", email: "valid@example.com" };
 test("PUT /users/:id rejects invalid names and leaves the user unchanged", async () => {
   const before = await request(app).get("/users/1");
 
-  for (const name of [undefined, null, "", "   ", 123, true, ["Ada"], {}]) {
+  for (const name of [
+    undefined,
+    null,
+    "",
+    "   ",
+    123,
+    true,
+    ["Ada"],
+    {},
+    "\u200B",
+    "a\u0000b",
+    "x".repeat(101),
+  ]) {
     const res = await request(app).put("/users/1").send({ ...valid, name });
     assert.strictEqual(res.status, 400, `name: ${JSON.stringify(name)}`);
     assert.match(res.body.error, /^name /);
@@ -34,6 +46,11 @@ test("PUT /users/:id rejects invalid emails and leaves the user unchanged", asyn
     "a@localhost",
     "a b@example.com",
     "a@@example.com",
+    "a@b..com",
+    "a@.b.com",
+    "a@b.com.",
+    "<x>@y.z",
+    "a\u0000@example.com",
     `${"a".repeat(250)}@example.com`,
   ];
 
@@ -67,7 +84,7 @@ test("PUT /users/:id returns 400 for bodies that are not a JSON object", async (
 });
 
 test("PUT /users/:id returns 404 for ids that match no user", async () => {
-  for (const id of ["abc", "-1", "1.5"]) {
+  for (const id of ["abc", "-1", "0", "1.5", "1.0", "0x1", "1e0", "+1", "%201"]) {
     const res = await request(app).put(`/users/${id}`).send(valid);
     assert.strictEqual(res.status, 404, `id: ${id}`);
     assert.deepStrictEqual(res.body, { error: "User not found" });
@@ -91,4 +108,15 @@ test("PUT /users/:id trims values, keeps the id, and persists", async () => {
   assert.deepStrictEqual(first.body, expected);
   assert.deepStrictEqual(second.body, expected);
   assert.deepStrictEqual(fetched.body, expected);
+});
+
+test("PUT /users/:id accepts values at the length limits", async () => {
+  const name = "x".repeat(100);
+  const email = `${"a".repeat(242)}@example.com`;
+  assert.strictEqual(email.length, 254);
+
+  const res = await request(app).put("/users/2").send({ name, email });
+
+  assert.strictEqual(res.status, 200);
+  assert.deepStrictEqual(res.body, { id: 2, name, email });
 });
