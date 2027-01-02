@@ -54,7 +54,7 @@ router.get("/:id", (req, res) => {
 
 // POST /users — create a user; same validation rules as PUT
 router.post("/", (req, res) => {
-  const { error, name, email } = validateUser(req.body);
+  const { error, name, email } = validateUser(req.body || {});
 
   if (error) {
     return res.status(400).json({ error });
@@ -66,7 +66,7 @@ router.post("/", (req, res) => {
 
 // PUT /users/:id — replace a user's name and email, or 404 if it doesn't exist
 router.put("/:id", (req, res) => {
-  const { error, name, email } = validateUser(req.body);
+  const { error, name, email } = validateUser(req.body || {});
 
   if (error) {
     return res.status(400).json({ error });
