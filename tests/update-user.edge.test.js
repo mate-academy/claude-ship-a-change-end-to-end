@@ -127,3 +127,13 @@ test("POST /users applies the same validation as PUT", async () => {
     assert.strictEqual(res.status, 400, JSON.stringify(body));
   }
 });
+
+test("PUT /users/:id answers malformed JSON with a JSON error", async () => {
+  const res = await request(app)
+    .put("/users/1")
+    .set("Content-Type", "application/json")
+    .send("{bad json");
+
+  assert.strictEqual(res.status, 400);
+  assert.deepStrictEqual(res.body, { error: "Request body must be valid JSON" });
+});
