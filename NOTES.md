@@ -20,6 +20,9 @@ The review found that the email pattern slowed down badly on huge input: a
 100,000-character value blocked the server for about 6 seconds. Emails over
 254 characters are now rejected before the pattern runs, with a test.
 
-Known limits left as they are: duplicate emails are allowed, `POST /users` has
-weaker validation than `PUT`, and ids such as `1.0` or `0x1` resolve to user 1,
-as they already do for `GET`.
+A second review led to more fixes: names need a visible character and are
+limited to 100 characters, email domains can't have empty parts, `PUT` accepts
+only plain integer ids, `POST` shares the validation, and malformed JSON returns
+a JSON error without a stack trace.
+
+Known limit left as it is: duplicate emails are allowed.
