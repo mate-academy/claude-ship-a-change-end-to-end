@@ -4,6 +4,8 @@ const store = require("../db/store");
 const router = express.Router();
 
 // A deliberately simple shape check: something@something.something
+// The length limit is checked first: the pattern gets very slow on huge input.
+const MAX_EMAIL_LENGTH = 254;
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 // GET /users — list every user
@@ -45,7 +47,11 @@ router.put("/:id", (req, res) => {
       .json({ error: "name is required and must be a non-empty string" });
   }
 
-  if (typeof email !== "string" || !EMAIL_PATTERN.test(email.trim())) {
+  if (
+    typeof email !== "string" ||
+    email.trim().length > MAX_EMAIL_LENGTH ||
+    !EMAIL_PATTERN.test(email.trim())
+  ) {
     return res
       .status(400)
       .json({ error: "email is required and must be a valid email address" });

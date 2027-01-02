@@ -34,6 +34,7 @@ test("PUT /users/:id rejects invalid emails and leaves the user unchanged", asyn
     "a@localhost",
     "a b@example.com",
     "a@@example.com",
+    `${"a".repeat(250)}@example.com`,
   ];
 
   for (const email of invalid) {
