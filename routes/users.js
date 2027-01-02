@@ -52,12 +52,12 @@ router.get("/:id", (req, res) => {
   res.json(user);
 });
 
-// POST /users — create a user; name and email are required
+// POST /users — create a user; same validation rules as PUT
 router.post("/", (req, res) => {
-  const { name, email } = req.body;
+  const { error, name, email } = validateUser(req.body);
 
-  if (!name || !email) {
-    return res.status(400).json({ error: "name and email are required" });
+  if (error) {
+    return res.status(400).json({ error });
   }
 
   const user = store.createUser({ name, email });

@@ -120,3 +120,10 @@ test("PUT /users/:id accepts values at the length limits", async () => {
   assert.strictEqual(res.status, 200);
   assert.deepStrictEqual(res.body, { id: 2, name, email });
 });
+
+test("POST /users applies the same validation as PUT", async () => {
+  for (const body of [{ ...valid, name: 123 }, { ...valid, email: "x" }]) {
+    const res = await request(app).post("/users").send(body);
+    assert.strictEqual(res.status, 400, JSON.stringify(body));
+  }
+});
